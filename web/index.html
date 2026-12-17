@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CX Sentinel · 客服业务分析智能体</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="grain"></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">CX</div>
+      <div class="brand-text">
+        <strong>CX Sentinel</strong>
+        <span>客服业务分析智能体</span>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" id="navWorkbench">分析台</button>
+      <button class="nav-btn" id="navEval">回归评测</button>
+      <button class="nav-btn" id="navTools">Skill 工具</button>
+    </nav>
+    <div class="top-right">
+      <span class="mode-pill" id="modePill"><i></i><span>检测中</span></span>
+      <span class="top-note">本地运行 · 零依赖</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <section class="panel intake-panel">
+        <div class="panel-head">
+          <div>
+            <h1>资料接入</h1>
+            <p>零散资料直接丢进来，Agent 自己决定先做什么。</p>
+          </div>
+          <span class="step-mark">01</span>
+        </div>
+
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="上传资料">
+          <div class="drop-icon">↑</div>
+          <strong>拖入文件，或点击上传</strong>
+          <span>CSV / TSV / TXT / MD / JSON / XLSX / DOCX</span>
+          <input type="file" id="fileInput" multiple hidden />
+        </div>
+        <div class="upload-list" id="uploadList"></div>
+
+        <div class="section-label">
+          <span>示例资料</span>
+          <div class="mini-actions">
+            <button id="selectDemo" class="text-btn">全选</button>
+            <button id="clearSelection" class="text-btn">清空</button>
+          </div>
+        </div>
+        <div class="sample-groups" id="sampleList">
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+
+        <details class="options">
+          <summary>运行选项</summary>
+          <label class="switch-row">
+            <input type="checkbox" id="faultToggle" />
+            <span><b>故障注入</b><small>政策检索首次超时，观察重试与降级</small></span>
+          </label>
+          <label class="switch-row">
+            <input type="checkbox" id="llmToggle" />
+            <span><b>LLM 增强</b><small id="llmHint">未配置 Key，自动使用规则引擎</small></span>
+          </label>
+        </details>
+
+        <button class="run-btn" id="runBtn">
+          <span>开始分析</span>
+          <span class="run-arrow">→</span>
+        </button>
+        <div class="privacy-line">
+          <span class="dot"></span> 文件只在本机解析与统计，不上传第三方
+        </div>
+      </section>
+
+      <section class="panel tool-panel">
+        <div class="panel-head compact">
+          <div>
+            <h2>Skill 工具链</h2>
+            <p>独立可测，由 Planner 按资料组合调用。</p>
+          </div>
+          <span class="count-badge" id="toolCount">—</span>
+        </div>
+        <div class="tool-mini" id="toolMini"></div>
+      </section>
+    </aside>
+
+    <section class="main">
+      <div class="empty-state" id="emptyState">
+        <div class="hero-copy">
+          <span class="eyebrow">CUSTOMER SERVICE · RISK INTELLIGENCE</span>
+          <h2>零散资料进来，<br /><em>可执行的判断</em>出去。</h2>
+          <p>工单、群聊、政策、周会纪要、质检表——不用先整理。Agent 解析资料后自主规划：算指标、对政策、抓证据、排待办。</p>
+          <div class="hero-actions">
+            <button class="ghost-btn" id="heroRun">用示例资料跑一遍 <span>→</span></button>
+            <button class="text-btn" id="heroEval">看回归评测</button>
+          </div>
+        </div>
+        <div class="hero-steps">
+          <div class="hero-step">
+            <span>01</span>
+            <div><b>接入</b><p>多格式、编码容错、重复文件按 sha256 跳过。</p></div>
+          </div>
+          <div class="hero-step">
+            <span>02</span>
+            <div><b>编排</b><p>Planner 按资料类型选择 Skill，不是固定流水线。</p></div>
+          </div>
+          <div class="hero-step">
+            <span>03</span>
+            <div><b>自证</b><p>每条结论必须能回到原文；无证据的风险直接剔除。</p></div>
+          </div>
+        </div>
+        <div class="hero-foot">
+          <span>内置 10 个 Skill</span>
+          <span>11 条风险规则</span>
+          <span>引用覆盖率 100%</span>
+          <span>零第三方依赖</span>
+        </div>
+      </div>
+
+      <div class="running-state" id="runningState" hidden>
+        <div class="running-head">
+          <div class="spinner"></div>
+          <div>
+            <h2>Agent 正在工作</h2>
+            <p id="runningText">解析资料结构…</p>
+          </div>
+          <span class="run-id" id="runningId">RUNNING</span>
+        </div>
+        <div class="progress"><i id="progressBar"></i></div>
+        <div class="running-steps" id="runningSteps"></div>
+        <div class="running-hint">规则引擎通常在 1 秒内完成；LLM 增强会额外等待模型返回。</div>
+      </div>
+
+      <div class="result" id="result" hidden>
+        <div class="result-head">
+          <div>
+            <span class="eyebrow">ANALYSIS COMPLETE</span>
+            <h2>客服业务风险分析报告</h2>
+            <div class="result-meta">
+              <span id="resultRunId">—</span>
+              <span id="resultAsOf">—</span>
+              <span id="resultMode">—</span>
+              <span id="resultDuration">—</span>
+            </div>
+          </div>
+          <div class="result-actions">
+            <button class="ghost-btn small" id="downloadReport">下载报告</button>
+            <button class="ghost-btn small" id="downloadTodos">下载待办</button>
+            <button class="primary-btn small" id="rerunBtn">再跑一次</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="risks">风险雷达 <span id="riskTabCount"></span></button>
+          <button class="tab" data-tab="todos">待办清单 <span id="todoTabCount"></span></button>
+          <button class="tab" data-tab="evidence">证据链</button>
+          <button class="tab" data-tab="report">报告</button>
+          <button class="tab" data-tab="trace">运行轨迹</button>
+          <button class="tab" data-tab="json">JSON</button>
+        </div>
+
+        <div class="tab-panel active" id="panel-risks">
+          <div class="risk-toolbar">
+            <div class="severity-filters" id="severityFilters">
+              <button class="chip active" data-sev="all">全部</button>
+              <button class="chip" data-sev="critical">严重</button>
+              <button class="chip" data-sev="high">高</button>
+              <button class="chip" data-sev="medium">中</button>
+              <button class="chip" data-sev="low">低</button>
+            </div>
+            <div class="risk-tools">
+              <select id="categoryFilter"><option value="all">全部类别</option></select>
+              <input type="search" id="riskSearch" placeholder="搜索风险 / 证据…" />
+            </div>
+          </div>
+          <div class="risk-list" id="riskList"></div>
+        </div>
+
+        <div class="tab-panel" id="panel-todos">
+          <div class="todo-summary" id="todoSummary"></div>
+          <div class="todo-list" id="todoList"></div>
+        </div>
+
+        <div class="tab-panel" id="panel-evidence">
+          <div class="evidence-intro">
+            <div>
+              <h3>证据总览</h3>
+              <p>同一条引用可能支撑多个风险；点击任意一条查看上下文与所属风险。</p>
+            </div>
+            <div class="evidence-stats" id="evidenceStats"></div>
+          </div>
+          <div class="evidence-list" id="evidenceList"></div>
+        </div>
+
+        <div class="tab-panel" id="panel-report">
+          <div class="report-toolbar">
+            <span>Markdown · 可下载</span>
+            <div>
+              <button class="text-btn" id="copyReport">复制 Markdown</button>
+            </div>
+          </div>
+          <article class="markdown" id="reportMarkdown"></article>
+        </div>
+
+        <div class="tab-panel" id="panel-trace">
+          <div class="trace-layout">
+            <div>
+              <h3 class="subhead">执行计划</h3>
+              <div class="plan-list" id="planList"></div>
+            </div>
+            <div>
+              <h3 class="subhead">工具事件</h3>
+              <div class="trace-list" id="traceList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-json">
+          <div class="json-toolbar"><span>原始结果（可复制到评审材料）</span><button class="text-btn" id="copyJson">复制 JSON</button></div>
+          <pre class="json-view" id="jsonView"></pre>
+        </div>
+
+        <footer class="footer-note">
+          <b>人工复核边界：</b>本报告为辅助决策，不替代业务审批。标注「需人工复核」的高危项，在对外执行前必须由责任人确认。
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="overlay" hidden></div>
+
+  <aside class="drawer" id="drawer" hidden aria-label="证据链详情">
+    <div class="drawer-head">
+      <div>
+        <span class="eyebrow" id="drawerEyebrow">EVIDENCE</span>
+        <h2 id="drawerTitle">证据链</h2>
+      </div>
+      <button class="icon-btn" id="drawerClose" aria-label="关闭">×</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow" id="modalEyebrow">EVAL</span>
+          <h2 id="modalTitle">回归评测</h2>
+        </div>
+        <button class="icon-btn" id="modalClose" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

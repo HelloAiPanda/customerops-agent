@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CX Sentinel">
+  <rect width="64" height="64" rx="14" fill="#0f3328"/>
+  <path d="M20 22h24M20 32h24M20 42h16" stroke="#f3efe4" stroke-width="2.4" stroke-linecap="round" opacity=".28"/>
+  <path d="M35 18.5a13 13 0 1 0 0 27" fill="none" stroke="#f3efe4" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="m36 34 10-10M36 24l10 10" fill="none" stroke="#c4683c" stroke-width="4.2" stroke-linecap="round"/>
+</svg>

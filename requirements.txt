@@ -1,0 +1,7 @@
+# CX Sentinel 运行时不依赖任何第三方 Python 包。
+#
+# 仅使用 Python 标准库：
+#   http.server / dataclasses / zipfile / xml.etree / csv / urllib / json
+#
+# 要求：Python 3.10+
+# 安装：无需 pip install，直接运行 run.bat、run.sh 或 python -m app.cli serve

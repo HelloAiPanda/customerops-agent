@@ -1,0 +1,112 @@
+{
+  "version": "1.0",
+  "cases": [
+    {
+      "id": "full",
+      "name": "全量资料（10 份，含坏文件/GBK/重复）",
+      "files": [
+        "samples/客服工单_20261208-1214.csv",
+        "samples/工单导出_系统异常.csv",
+        "samples/私域社群聊天_摘录.txt",
+        "samples/退款与补偿政策_V3.2.md",
+        "samples/退款政策_副本.md",
+        "samples/客服中心周会纪要_20261212.md",
+        "samples/外包坐席交接记录_20261213.txt",
+        "samples/客诉录音_20261213.pdf",
+        "samples/质检抽检记录_202612.xlsx",
+        "samples/客服话术与升级规范_V2.docx"
+      ],
+      "expect": {
+        "categories": [
+          "product_safety", "process_violation", "sla_breach", "churn_risk",
+          "legal_escalation", "privacy_leak", "unauthorized_commitment",
+          "refund_delay", "promotion_gap", "service_capacity", "sentiment_spike"
+        ],
+        "forbidden": [],
+        "min_critical": 5,
+        "citation_min": 0.99,
+        "skills_include": [
+          "parse_materials", "ticket_insight", "conversation_insight",
+          "document_insight", "policy_check", "risk_scan", "verify",
+          "action_plan", "report_compose"
+        ],
+        "skills_exclude": [],
+        "data_issue_min": 4
+      }
+    },
+    {
+      "id": "tickets_only",
+      "name": "仅工单（验证规划收敛）",
+      "files": [
+        "samples/客服工单_20261208-1214.csv",
+        "samples/工单导出_系统异常.csv"
+      ],
+      "expect": {
+        "categories": [
+          "product_safety", "sla_breach", "churn_risk", "refund_delay",
+          "promotion_gap"
+        ],
+        "forbidden": [
+          "unauthorized_commitment", "legal_escalation", "privacy_leak",
+          "process_violation", "service_capacity"
+        ],
+        "min_critical": 1,
+        "citation_min": 0.99,
+        "skills_include": [
+          "parse_materials", "ticket_insight", "risk_scan", "verify",
+          "action_plan", "report_compose"
+        ],
+        "skills_exclude": ["conversation_insight", "policy_check", "document_insight"],
+        "data_issue_min": 2
+      }
+    },
+    {
+      "id": "chat_policy",
+      "name": "会话 + 政策 + 内部文档（无工单）",
+      "files": [
+        "samples/私域社群聊天_摘录.txt",
+        "samples/退款与补偿政策_V3.2.md",
+        "samples/客服话术与升级规范_V2.docx",
+        "samples/客服中心周会纪要_20261212.md",
+        "samples/外包坐席交接记录_20261213.txt"
+      ],
+      "expect": {
+        "categories": [
+          "unauthorized_commitment", "legal_escalation", "privacy_leak",
+          "process_violation", "sentiment_spike"
+        ],
+        "forbidden": ["sla_breach", "refund_delay", "promotion_gap", "churn_risk"],
+        "min_critical": 3,
+        "citation_min": 0.99,
+        "skills_include": [
+          "parse_materials", "conversation_insight", "document_insight",
+          "policy_check", "risk_scan", "verify", "action_plan", "report_compose"
+        ],
+        "skills_exclude": ["ticket_insight"],
+        "data_issue_min": 0
+      }
+    },
+    {
+      "id": "clean",
+      "name": "干净样本（验证零误报）",
+      "files": [
+        "samples/clean/工单_正常样本.csv",
+        "samples/clean/社群_好评摘录.txt",
+        "samples/clean/客服服务规范.md"
+      ],
+      "expect": {
+        "categories": [],
+        "forbidden": [],
+        "max_critical": 0,
+        "max_total": 0,
+        "citation_min": 1.0,
+        "skills_include": [
+          "parse_materials", "ticket_insight", "conversation_insight",
+          "policy_check", "risk_scan", "verify", "report_compose"
+        ],
+        "skills_exclude": ["action_plan"],
+        "data_issue_min": 0
+      }
+    }
+  ]
+}
